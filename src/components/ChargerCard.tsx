@@ -1,3 +1,4 @@
+import { BrandBadge } from "./BrandBadge";
 import { tr } from "@/lib/i18n";
 import { SpeedBolts } from "./SpeedBolts";
 import { speedTier } from "@/lib/filters";
@@ -17,7 +18,7 @@ export function ChargerCard({ c, nearest, fav, onFav, onOpen, compat }: Props) {
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">{c.operatorLabel}</span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><BrandBadge network={c.network} size={18} />{c.operatorLabel}</span>
             {nearest && <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{tr("ใกล้สุด")}</span>}
           </div>
           <h3 className="mt-0.5 line-clamp-2 font-semibold leading-snug">{c.displayName}</h3>
@@ -43,7 +44,7 @@ export function NearestCard({ c, inRoute, onOpen, onNavigate, onToggleRoute }: N
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{tr("ใกล้สุด")}</span>
-            <span className="text-xs font-medium text-muted-foreground">{c.operatorLabel}</span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><BrandBadge network={c.network} size={18} />{c.operatorLabel}</span>
           </div>
           <h3 className="mt-1 line-clamp-1 font-semibold">{c.displayName}</h3>
         </div>

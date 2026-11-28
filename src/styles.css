@@ -219,3 +219,6 @@ body { font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; 
 .dark .leaflet-container .leaflet-control-attribution { background: oklch(0.2 0.02 170 / 0.85); color: oklch(0.82 0.02 170); }
 .dark .leaflet-container .leaflet-control-attribution a { color: oklch(0.82 0.13 162); }
 .dark .pin-cluster { background: oklch(0.4 0.09 160); }
+
+.pin-logo { position: absolute; top: -6px; left: -6px; width: 20px; height: 20px; border-radius: 9999px; background: #fff; object-fit: cover; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.35); pointer-events: none; }
+.pin-nearest .pin-logo { width: 22px; height: 22px; top: -8px; left: -8px; }

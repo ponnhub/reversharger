@@ -1,3 +1,4 @@
+import { BrandBadge } from "./BrandBadge";
 import { tr } from "@/lib/i18n";
 import { Banknote, Check, Clock, CreditCard, ExternalLink, Lock, MapPin, Navigation, Nfc, Plus, Smartphone, Wifi, Zap } from "lucide-react";
 import { CONNECTOR_LABEL, PAYMENT_LABEL, type ConnectorType, type Payment } from "@/data/chargers";
@@ -43,7 +44,7 @@ export function ChargerDetail({ c, distanceFromUser, onClose, compat, fav, onFav
             <DrawerHeader className="text-left">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5"><span className="text-sm font-medium text-muted-foreground">{c.operatorLabel}</span><SpeedBolts tier={speedTier(c.stationKw)} label /></div>
+                  <div className="flex flex-wrap items-center gap-1.5"><BrandBadge network={c.network} size={24} /><span className="text-sm font-medium text-muted-foreground">{c.operatorLabel}</span><SpeedBolts tier={speedTier(c.stationKw)} label /></div>
                   <DrawerTitle className="mt-1 text-xl leading-snug">{c.displayName}</DrawerTitle>
                   <DrawerDescription className="mt-1 flex flex-wrap items-center gap-x-2"><MapPin className="size-3.5" />{c.address ? `${c.address} · ` : ""}<span className="font-semibold text-primary-deep">{formatKm(distanceFromUser)}</span></DrawerDescription>
                 </div>

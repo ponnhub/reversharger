@@ -5,18 +5,20 @@ import L from "leaflet";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { Crosshair, Minus, Plus } from "lucide-react";
 import type { LatLng } from "@/lib/geo";
+import { logoUrl, type Network } from "@/data/networks";
 import { speedTier, type ChargerView, type SpeedTier } from "@/lib/filters";
 
 const BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>';
 const cache = new Map<string, L.DivIcon>();
-function pinIcon(tier: SpeedTier, fav: boolean, nearest: boolean) {
-  const key = `${tier}${fav}${nearest}${getLang()}`;
+function pinIcon(tier: SpeedTier, fav: boolean, nearest: boolean, network: Network | null) {
+  const logo = logoUrl(network);
+  const key = `${tier}${fav}${nearest}${getLang()}${logo ?? ""}`;
   let icon = cache.get(key);
   if (!icon) {
     const s = nearest ? 56 : 44;
     icon = L.divIcon({
       className: "pin-wrap", iconSize: [s, s], iconAnchor: [s / 2, s / 2],
-      html: `<div class="pin pin-t${tier}${nearest ? " pin-nearest" : ""}"><span class="pin-bolts">${tier === 0 ? "?" : BOLT.repeat(tier)}</span>${fav ? '<span class="pin-heart">♥</span>' : ""}${nearest ? `<span class="pin-label">${tr("ใกล้สุด")}</span>` : ""}</div>`,
+      html: `<div class="pin pin-t${tier}${nearest ? " pin-nearest" : ""}"><span class="pin-bolts">${tier === 0 ? "?" : BOLT.repeat(tier)}</span>${logo ? `<img class="pin-logo" src="${logo}" alt="" width="20" height="20" draggable="false">` : ""}${fav ? '<span class="pin-heart">♥</span>' : ""}${nearest ? `<span class="pin-label">${tr("ใกล้สุด")}</span>` : ""}</div>`,
     });
     cache.set(key, icon);
   }
@@ -60,7 +62,7 @@ function Markers({ chargers, nearestId, favorites, onSelect }: { chargers: Charg
           eventHandlers={{ click: () => map.fitBounds(L.latLngBounds(k.members.map((m) => [m.lat, m.lng] as [number, number])), { padding: [60, 60], maxZoom: 16 }) }} />
       ))}
       {singles.map((c) => (
-        <Marker key={c.id} position={[c.lat, c.lng]} icon={pinIcon(speedTier(c.stationKw), favorites.has(c.id), c.id === nearestId)}
+        <Marker key={c.id} position={[c.lat, c.lng]} icon={pinIcon(speedTier(c.stationKw), favorites.has(c.id), c.id === nearestId, c.network)}
           zIndexOffset={c.id === nearestId ? 1000 : 0} eventHandlers={{ click: () => onSelect(c.id) }} title={c.displayName} />
       ))}
     </>

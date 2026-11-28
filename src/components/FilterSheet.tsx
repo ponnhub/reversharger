@@ -1,4 +1,6 @@
 import { tr } from "@/lib/i18n";
+import type { Network } from "@/data/networks";
+import { BrandBadge } from "./BrandBadge";
 import { CONNECTOR_LABEL, CONNECTOR_TYPES, PAYMENTS, PAYMENT_LABEL, type ConnectorType } from "@/data/chargers";
 import { effectiveConnectors, KW_STEPS, TIER_NAME, TIER_RANGE, type Filters } from "@/lib/filters";
 import { SpeedBolts } from "./SpeedBolts";
@@ -9,9 +11,9 @@ import { Chip } from "./Chip";
 
 const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
-interface Props { open: boolean; onOpenChange: (o: boolean) => void; filters: Filters; setFilters: (f: Filters) => void; compat: Set<ConnectorType> | null; operators: string[]; onReset: () => void; resultCount: number }
+interface Props { open: boolean; onOpenChange: (o: boolean) => void; filters: Filters; setFilters: (f: Filters) => void; compat: Set<ConnectorType> | null; networks: { network: Network; count: number }[]; onReset: () => void; resultCount: number }
 
-export function FilterSheet({ open, onOpenChange, filters: f, setFilters, compat, operators, onReset, resultCount }: Props) {
+export function FilterSheet({ open, onOpenChange, filters: f, setFilters, compat, networks, onReset, resultCount }: Props) {
   const conns = effectiveConnectors(f, compat);
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <section className="py-3"><h4 className="mb-2 text-sm font-semibold">{title}</h4><div className="flex flex-wrap gap-2">{children}</div></section>
@@ -33,8 +35,12 @@ export function FilterSheet({ open, onOpenChange, filters: f, setFilters, compat
           <Section title={tr("กำลังไฟขั้นต่ำ")}>
             {KW_STEPS.map((k) => <Chip key={k} active={f.minKw === k} onClick={() => setFilters({ ...f, minKw: f.minKw === k ? 0 : k })}>{k} kW</Chip>)}
           </Section>
-          <Section title={tr("ผู้ให้บริการ")}>
-            {operators.map((o) => <Chip key={o} active={f.operators.includes(o)} onClick={() => setFilters({ ...f, operators: toggle(f.operators, o) })}>{o}</Chip>)}
+          <Section title={tr("เครือข่าย")}>
+            {networks.map(({ network: n, count }) => (
+              <Chip key={n.id} active={f.networks.includes(n.id)} onClick={() => setFilters({ ...f, networks: toggle(f.networks, n.id) })}>
+                <span className="inline-flex items-center gap-1.5"><BrandBadge network={n} size={18} />{n.name}<span className="text-xs opacity-70">{count}</span></span>
+              </Chip>
+            ))}
           </Section>
           <Section title={tr("การชำระเงิน")}>
             {PAYMENTS.map((p) => <Chip key={p} active={f.payments.includes(p)} onClick={() => setFilters({ ...f, payments: toggle(f.payments, p) })}>{tr(PAYMENT_LABEL[p])}</Chip>)}

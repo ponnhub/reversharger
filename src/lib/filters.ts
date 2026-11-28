@@ -3,17 +3,18 @@ import type { Charger, Connector, ConnectorType, Payment } from "@/data/chargers
 import { haversineKm, type LatLng } from "./geo";
 import { isOpen, parseHours, type Hours } from "./hours";
 import { getLang } from "./i18n";
+import { networkOf, type Network } from "@/data/networks";
 
 export interface Filters {
   /** null = follow the selected car */
   connectors: ConnectorType[] | null;
-  minKw: number; operators: string[]; payments: Payment[]; openNow: boolean; favOnly: boolean;
+  minKw: number; networks: string[]; payments: Payment[]; openNow: boolean; favOnly: boolean;
 }
-export const DEFAULT_FILTERS: Filters = { connectors: null, minKw: 0, operators: [], payments: [], openNow: false, favOnly: false };
+export const DEFAULT_FILTERS: Filters = { connectors: null, minKw: 0, networks: [], payments: [], openNow: false, favOnly: false };
 export const KW_STEPS = [7, 22, 50, 120, 150];
 
 export interface ChargerView extends Charger {
-  displayName: string; operatorLabel: string; search: string; parsedHours: Hours;
+  displayName: string; operatorLabel: string; network: Network | null; search: string; parsedHours: Hours;
   /** highest kW among the station's connectors; null = unknown */
   stationKw: number | null;
   distance: number; compatible: Connector[]; maxKw: number | null; open: boolean | null;
@@ -28,10 +29,11 @@ export function toView(c: Charger, compat: Set<ConnectorType> | null, ref: LatLn
   const en = getLang() === "en";
   const name = en ? c.nameEn ?? c.name : c.nameTh ?? c.name;
   const parsedHours = parseHours(c.hours);
+  const network = networkOf(c);
   return {
-    ...c, displayName: name ?? (c.operator ? `${c.operator} ${tr("สถานีชาร์จ").toLowerCase()}` : tr("สถานีชาร์จ")), operatorLabel: c.operator ?? tr("ไม่ระบุผู้ให้บริการ"), parsedHours,
+    ...c, displayName: name ?? (c.operator ? `${c.operator} ${tr("สถานีชาร์จ").toLowerCase()}` : tr("สถานีชาร์จ")), operatorLabel: c.operator ?? tr("ไม่ระบุผู้ให้บริการ"), network, parsedHours,
     stationKw: all.length ? Math.max(...all) : null,
-    search: `${c.name ?? ""} ${c.nameEn ?? ""} ${c.nameTh ?? ""} ${c.address ?? ""} ${c.operator ?? ""}`.toLowerCase(),
+    search: `${c.name ?? ""} ${c.nameEn ?? ""} ${c.nameTh ?? ""} ${c.address ?? ""} ${c.operator ?? ""} ${network?.name ?? ""}`.toLowerCase(),
     distance: haversineKm(ref, c), compatible, maxKw: fit.length ? Math.max(...fit) : null,
     open: isOpen(parsedHours, now), usable: !c.connectors.length || compatible.length > 0,
   };
@@ -51,7 +53,7 @@ export function applyFilters(views: ChargerView[], f: Filters, compat: Set<Conne
         if (!usable.length) return false;
         if (f.minKw) { const ks = usable.map((k) => k.kw).filter((k): k is number => k !== null); if (!ks.length || Math.max(...ks) < f.minKw) return false; }
       } else if (f.connectors?.length || (f.minKw && (c.maxKw ?? 0) < f.minKw)) return false; // unknown connectors can't match an explicit choice
-      if (f.operators.length && !(c.operator && f.operators.includes(c.operator))) return false;
+      if (f.networks.length && !(c.network && f.networks.includes(c.network.id))) return false;
       if (f.payments.length && !c.payments.some((p) => f.payments.includes(p))) return false;
       if (f.openNow && c.open !== true) return false;
       if (f.favOnly && !favorites.has(c.id)) return false;
@@ -61,7 +63,7 @@ export function applyFilters(views: ChargerView[], f: Filters, compat: Set<Conne
 }
 
 export function filterCount(f: Filters): number {
-  return [f.connectors !== null, f.minKw > 0, f.operators.length > 0, f.payments.length > 0, f.openNow, f.favOnly].filter(Boolean).length;
+  return [f.connectors !== null, f.minKw > 0, f.networks.length > 0, f.payments.length > 0, f.openNow, f.favOnly].filter(Boolean).length;
 }
 /** 0 = unknown, 1 = AC slow (up to 22 kW), 2 = DC fast (under 150 kW), 3 = DC ultra (150 kW and up); from the station's highest known kW */
 export type SpeedTier = 0 | 1 | 2 | 3;

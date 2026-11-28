@@ -7,6 +7,7 @@ import { compatibleSet, DEFAULT_CAR_ID, findCar } from "@/data/cars";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import type { Place } from "@/hooks/usePlaceSearch";
+import { networkById, networkOf } from "@/data/networks";
 import { applyFilters, DEFAULT_FILTERS, filterCount, toView, type ChargerView, type Filters } from "@/lib/filters";
 import { haversineKm } from "@/lib/geo";
 import { googleNavigateUrl } from "@/lib/routes";
@@ -34,7 +35,7 @@ export function ChargerApp() {
   const [carId, setCarId] = useLocalStorage("car", DEFAULT_CAR_ID);
   const [favList, setFavList] = useLocalStorage<string[]>("favorites", []);
   const [recents, setRecents] = useLocalStorage<string[]>("recent", []);
-  const [filters, setFilters] = useLocalStorage<Filters>("filters2", DEFAULT_FILTERS);
+  const [filters, setFilters] = useLocalStorage<Filters>("filters3", DEFAULT_FILTERS);
   const [route, setRoute] = useLocalStorage<RouteState>("route", { stops: [], dest: null });
 
   const [tab, setTab] = useState<Tab>("map");
@@ -54,10 +55,10 @@ export function ChargerApp() {
     return () => { live = false; };
   }, [attempt]);
   const stations: Charger[] = data?.stations ?? [];
-  const operators = useMemo(() => {
+  const networks = useMemo(() => {
     const n = new Map<string, number>();
-    for (const s of stations) if (s.operator) n.set(s.operator, (n.get(s.operator) ?? 0) + 1);
-    return [...n].filter(([, k]) => k >= 3).sort((a, b) => b[1] - a[1]).map(([o]) => o);
+    for (const s of stations) { const k = networkOf(s); if (k) n.set(k.id, (n.get(k.id) ?? 0) + 1); }
+    return [...n].sort((a, b) => b[1] - a[1]).map(([id, count]) => ({ network: networkById(id)!, count }));
   }, [stations]);
 
   const car = findCar(carId);
@@ -146,7 +147,7 @@ export function ChargerApp() {
 
       <BottomNav tab={tab} setTab={setTab} routeCount={route.stops.length} />
 
-      <FilterSheet open={filterOpen} onOpenChange={setFilterOpen} filters={filters} setFilters={setFilters} compat={compat} operators={operators} onReset={resetFilters} resultCount={visible.length} />
+      <FilterSheet open={filterOpen} onOpenChange={setFilterOpen} filters={filters} setFilters={setFilters} compat={compat} networks={networks} onReset={resetFilters} resultCount={visible.length} />
       <CarPicker open={carOpen} onOpenChange={setCarOpen} carId={carId} onPick={pickCar} />
       <ChargerDetail c={selected} distanceFromUser={selected ? haversineKm(geo.pos, selected) : 0} onClose={() => setSelectedId(null)} compat={compat}
         fav={selected ? favorites.has(selected.id) : false} onFav={() => selected && toggleFav(selected.id)}
