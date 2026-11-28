@@ -5,7 +5,6 @@ import { ArrowLeft, Car, Clock, MapPin, Search, SlidersHorizontal, X, Zap } from
 import { usePlaceSearch, type Place } from "@/hooks/usePlaceSearch";
 import type { ChargerView } from "@/lib/filters";
 import { formatKm } from "@/lib/geo";
-import { SampleBadge } from "./SampleBadge";
 import { Loader } from "./Loader";
 
 interface Props {
@@ -75,7 +74,7 @@ export function SearchBar(p: Props) {
                     {local.length ? local.map((c) => (
                       <button key={c.id} type="button" onClick={() => { remember(q); close(); p.onPickCharger(c); }} className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left hover:bg-muted">
                         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary"><Zap className="size-4 fill-primary text-primary" /></span>
-                        <span className="min-w-0 flex-1"><span className="line-clamp-1 font-medium">{c.name}</span><span className="line-clamp-1 text-xs text-muted-foreground">{c.operator} · {c.address}</span></span>
+                        <span className="min-w-0 flex-1"><span className="line-clamp-1 font-medium">{c.displayName}</span><span className="line-clamp-1 text-xs text-muted-foreground">{[c.operatorLabel, c.address].filter(Boolean).join(" · ")}</span></span>
                         <span className="shrink-0 text-xs text-muted-foreground">{formatKm(c.distance)}</span>
                       </button>
                     )) : <p className="px-2 pb-2 text-sm text-muted-foreground">{tr("ไม่พบจุดชาร์จ")}</p>}
@@ -97,7 +96,6 @@ export function SearchBar(p: Props) {
           ) : (
             <div className="mt-2 flex items-start justify-between gap-2">
               <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <SampleBadge className="shadow-xs" />
                 {p.placeName && (
                   <span className="inline-flex max-w-[60vw] items-center gap-1 rounded-full bg-foreground pl-3 text-sm text-background shadow-md">
                     <span className="truncate">{tr("ใกล้")} {p.placeName}</span>

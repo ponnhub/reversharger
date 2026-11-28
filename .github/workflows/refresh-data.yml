@@ -1,0 +1,32 @@
+name: Refresh charger data
+on:
+  schedule:
+    - cron: "17 3 * * 1" # Mondays 03:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch stations from OpenStreetMap (Overpass)
+        run: node scripts/fetch-chargers.mjs
+      - name: Commit and redeploy if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # ignore the build timestamp when deciding whether anything changed
+          if git diff --quiet -I'"generated":"[^"]*"' -- public/data/chargers-th.json; then
+            echo "No station changes."; git checkout -- public/data/chargers-th.json; exit 0
+          fi
+          git add public/data/chargers-th.json
+          git commit -m "Refresh charger data from OpenStreetMap"
+          git push
+          gh workflow run pages.yml

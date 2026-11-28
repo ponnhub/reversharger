@@ -5,17 +5,18 @@ import type { ChargerView } from "@/lib/filters";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { ChargerCard } from "./ChargerCard";
-import { SampleBadge } from "./SampleBadge";
+import { DataSource } from "./DataSource";
+import type { DataMeta } from "@/data/chargers";
 
-interface Props { items: ChargerView[]; loading: boolean; favorites: Set<string>; onFav: (id: string) => void; onOpen: (id: string) => void; compat: Set<ConnectorType> | null; onReset: () => void }
+interface Props { meta: DataMeta | null; items: ChargerView[]; loading: boolean; favorites: Set<string>; onFav: (id: string) => void; onOpen: (id: string) => void; compat: Set<ConnectorType> | null; onReset: () => void }
 
-export function ListView({ items, loading, favorites, onFav, onOpen, compat, onReset }: Props) {
+export function ListView({ meta, items, loading, favorites, onFav, onOpen, compat, onReset }: Props) {
   return (
     <div className="absolute inset-0 overflow-y-auto bg-background pt-[calc(env(safe-area-inset-top)+116px)] pb-[calc(env(safe-area-inset-bottom)+80px)]">
       <div className="mx-auto max-w-xl px-3">
-        <div className="mb-2 flex items-center justify-between gap-2 px-1">
+        <div className="mb-2 px-1">
           <h2 className="font-semibold">{tr("จุดชาร์จ")} {loading ? "" : items.length}</h2>
-          <SampleBadge />
+          <DataSource meta={meta} />
         </div>
         {loading ? (
           <div className="space-y-2">{[0, 1, 2, 3].map((i) => <div key={i} className="space-y-2 rounded-2xl border bg-card p-3"><Skeleton className="h-3 w-20" /><Skeleton className="h-5 w-3/4" /><Skeleton className="h-4 w-1/2" /></div>)}</div>

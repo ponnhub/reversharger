@@ -7,7 +7,6 @@ import { formatKm, pathKm, type LatLng } from "@/lib/geo";
 import { appleLegs, appleMapsUrl, googleMapsUrl } from "@/lib/routes";
 import type { ChargerView } from "@/lib/filters";
 import { Button } from "@/components/ui/button";
-import { SampleBadge } from "./SampleBadge";
 import { Loader } from "./Loader";
 
 export interface RouteDest { name: string; lat: number; lng: number }
@@ -36,7 +35,6 @@ export function RoutePanel({ origin, stops, route, setRoute, onOpenCharger }: Pr
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2"><h2 className="text-xl font-bold">{tr("เส้นทาง")}</h2><LangToggle /></div>
           <div className="flex items-center gap-1">
-            <SampleBadge />
             {(stops.length > 0 || dest) && <button type="button" onClick={() => setRoute({ stops: [], dest: null })} className="min-h-11 px-2 text-sm font-medium text-destructive">{tr("ล้างเส้นทาง")}</button>}
           </div>
         </div>
@@ -50,8 +48,8 @@ export function RoutePanel({ origin, stops, route, setRoute, onOpenCharger }: Pr
             <li key={s.id} className="flex min-h-12 items-center gap-1 border-t px-2 py-1">
               <span className="mr-2 grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
               <button type="button" onClick={() => onOpenCharger(s.id)} className="min-w-0 flex-1 text-left">
-                <span className="line-clamp-2 font-medium leading-snug">{s.name}</span>
-                <span className="block text-xs text-muted-foreground">{s.operator}</span>
+                <span className="line-clamp-2 font-medium leading-snug">{s.displayName}</span>
+                <span className="block text-xs text-muted-foreground">{s.operatorLabel}</span>
               </button>
               <button type="button" aria-label={tr("เลื่อนขึ้น")} disabled={i === 0} onClick={() => move(i, -1)} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted disabled:opacity-30"><ArrowUp className="size-4" /></button>
               <button type="button" aria-label={tr("เลื่อนลง")} disabled={i === stops.length - 1} onClick={() => move(i, 1)} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted disabled:opacity-30"><ArrowDown className="size-4" /></button>
@@ -85,8 +83,8 @@ export function RoutePanel({ origin, stops, route, setRoute, onOpenCharger }: Pr
                 {stops.length > 0 && !q && (
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {stops.map((s) => (
-                      <button key={s.id} type="button" onClick={() => setRoute({ stops: route.stops.filter((x) => x !== s.id), dest: { name: s.name, lat: s.lat, lng: s.lng } })} className="min-h-9 max-w-full rounded-full border px-3 text-left text-xs font-medium hover:bg-muted">
-                        <span className="line-clamp-1">{s.name}</span>
+                      <button key={s.id} type="button" onClick={() => setRoute({ stops: route.stops.filter((x) => x !== s.id), dest: { name: s.displayName, lat: s.lat, lng: s.lng } })} className="min-h-9 max-w-full rounded-full border px-3 text-left text-xs font-medium hover:bg-muted">
+                        <span className="line-clamp-1">{s.displayName}</span>
                       </button>
                     ))}
                   </div>

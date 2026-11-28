@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 export function ConnectorBadges({ c, compat }: { c: Charger; compat: Set<ConnectorType> | null }) {
   const types = [...new Set(c.connectors.map((k) => k.type))];
+  if (!types.length) return <span className="text-xs text-muted-foreground">{tr("หัวชาร์จ")}: {tr("ไม่ระบุ")}</span>;
   return (
     <div className="flex flex-wrap gap-1">
       {types.map((t) => {
@@ -15,7 +16,8 @@ export function ConnectorBadges({ c, compat }: { c: Charger; compat: Set<Connect
   );
 }
 
-export function OpenPill({ open }: { open: boolean }) {
+export function OpenPill({ open }: { open: boolean | null }) {
+  if (open === null) return null;
   return <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", open ? "bg-open/10 text-open" : "bg-muted text-closed")}><span className={cn("size-1.5 rounded-full", open ? "bg-open" : "bg-closed")} />{open ? tr("เปิดอยู่") : tr("ปิดแล้ว")}</span>;
 }
 

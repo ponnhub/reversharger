@@ -1,5 +1,5 @@
 import { tr } from "@/lib/i18n";
-import { CONNECTOR_LABEL, CONNECTOR_TYPES, OPERATORS, PAYMENTS, PAYMENT_LABEL, type ConnectorType } from "@/data/chargers";
+import { CONNECTOR_LABEL, CONNECTOR_TYPES, PAYMENTS, PAYMENT_LABEL, type ConnectorType } from "@/data/chargers";
 import { effectiveConnectors, KW_STEPS, TIER_NAME, TIER_RANGE, type Filters } from "@/lib/filters";
 import { SpeedBolts } from "./SpeedBolts";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
@@ -9,9 +9,9 @@ import { Chip } from "./Chip";
 
 const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
-interface Props { open: boolean; onOpenChange: (o: boolean) => void; filters: Filters; setFilters: (f: Filters) => void; compat: Set<ConnectorType> | null; onReset: () => void; resultCount: number }
+interface Props { open: boolean; onOpenChange: (o: boolean) => void; filters: Filters; setFilters: (f: Filters) => void; compat: Set<ConnectorType> | null; operators: string[]; onReset: () => void; resultCount: number }
 
-export function FilterSheet({ open, onOpenChange, filters: f, setFilters, compat, onReset, resultCount }: Props) {
+export function FilterSheet({ open, onOpenChange, filters: f, setFilters, compat, operators, onReset, resultCount }: Props) {
   const conns = effectiveConnectors(f, compat);
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <section className="py-3"><h4 className="mb-2 text-sm font-semibold">{title}</h4><div className="flex flex-wrap gap-2">{children}</div></section>
@@ -34,14 +34,14 @@ export function FilterSheet({ open, onOpenChange, filters: f, setFilters, compat
             {KW_STEPS.map((k) => <Chip key={k} active={f.minKw === k} onClick={() => setFilters({ ...f, minKw: f.minKw === k ? 0 : k })}>{k} kW</Chip>)}
           </Section>
           <Section title={tr("ผู้ให้บริการ")}>
-            {OPERATORS.map((o) => <Chip key={o} active={f.operators.includes(o)} onClick={() => setFilters({ ...f, operators: toggle(f.operators, o) })}>{o}</Chip>)}
+            {operators.map((o) => <Chip key={o} active={f.operators.includes(o)} onClick={() => setFilters({ ...f, operators: toggle(f.operators, o) })}>{o}</Chip>)}
           </Section>
           <Section title={tr("การชำระเงิน")}>
             {PAYMENTS.map((p) => <Chip key={p} active={f.payments.includes(p)} onClick={() => setFilters({ ...f, payments: toggle(f.payments, p) })}>{tr(PAYMENT_LABEL[p])}</Chip>)}
           </Section>
           <section className="py-3" aria-label={tr("ความเร็วชาร์จ")}>
-            <ul className="grid grid-cols-3 gap-2">
-              {([1, 2, 3] as const).map((t) => (
+            <ul className="grid grid-cols-4 gap-2">
+              {([1, 2, 3, 0] as const).map((t) => (
                 <li key={t} className="flex flex-col items-center gap-0.5 rounded-xl bg-muted px-1 py-2 text-center">
                   <SpeedBolts tier={t} />
                   <span className="text-xs font-medium leading-tight">{tr(TIER_NAME[t])}</span>

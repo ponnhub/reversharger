@@ -2,7 +2,7 @@ import { tr, useLang } from "@/lib/i18n";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { CHARGERS } from "@/data/chargers";
+import { loadChargers, type Charger, type ChargerData } from "@/data/chargers";
 import { compatibleSet, DEFAULT_CAR_ID, findCar } from "@/data/cars";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -18,6 +18,8 @@ import { NearestCard } from "./ChargerCard";
 import { FilterSheet } from "./FilterSheet";
 import { ListView } from "./ListView";
 import { Loader } from "./Loader";
+import { formatUpdated } from "./DataSource";
+import { Button } from "@/components/ui/button";
 import { RoutePanel, type RouteState } from "./RoutePanel";
 import { SearchBar } from "./SearchBar";
 import { Splash } from "./Splash";
@@ -32,7 +34,7 @@ export function ChargerApp() {
   const [carId, setCarId] = useLocalStorage("car", DEFAULT_CAR_ID);
   const [favList, setFavList] = useLocalStorage<string[]>("favorites", []);
   const [recents, setRecents] = useLocalStorage<string[]>("recent", []);
-  const [filters, setFilters] = useLocalStorage<Filters>("filters", DEFAULT_FILTERS);
+  const [filters, setFilters] = useLocalStorage<Filters>("filters2", DEFAULT_FILTERS);
   const [route, setRoute] = useLocalStorage<RouteState>("route", { stops: [], dest: null });
 
   const [tab, setTab] = useState<Tab>("map");
@@ -42,12 +44,28 @@ export function ChargerApp() {
   const [carOpen, setCarOpen] = useState(false);
   const [fly, setFly] = useState<FlyTarget | null>(null);
 
+  const [data, setData] = useState<ChargerData | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setLoadError(false);
+    loadChargers().then((d) => live && setData(d)).catch(() => live && setLoadError(true));
+    return () => { live = false; };
+  }, [attempt]);
+  const stations: Charger[] = data?.stations ?? [];
+  const operators = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const s of stations) if (s.operator) n.set(s.operator, (n.get(s.operator) ?? 0) + 1);
+    return [...n].filter(([, k]) => k >= 3).sort((a, b) => b[1] - a[1]).map(([o]) => o);
+  }, [stations]);
+
   const car = findCar(carId);
   const compat = useMemo(() => compatibleSet(car), [car]);
   const favorites = useMemo(() => new Set(favList), [favList]);
   const ref = place ?? geo.pos;
 
-  const views = useMemo(() => { const now = new Date(); return CHARGERS.map((c) => toView(c, compat, ref, now)); }, [compat, ref, lang]);
+  const views = useMemo(() => { const now = new Date(); return stations.map((c) => toView(c, compat, ref, now)); }, [stations, compat, ref, lang]);
   const visible = useMemo(() => applyFilters(views, filters, compat, favorites), [views, filters, compat, favorites]);
   const nearest = visible[0];
   const byId = useMemo(() => new Map(views.map((v) => [v.id, v])), [views]);
@@ -83,12 +101,21 @@ export function ChargerApp() {
         <div className={tab === "map" ? "absolute inset-0" : "invisible absolute inset-0"}>
         <ClientOnly fallback={<div className="grid h-full place-items-center"><Loader /></div>}>
           <Suspense fallback={<div className="grid h-full place-items-center"><Loader /></div>}>
-            <MapView chargers={visible} nearestId={nearest?.id} favorites={favorites} user={geo.pos} place={place} fly={fly}
+            <MapView chargers={visible} nearestId={nearest?.id} favorites={favorites} user={geo.pos} place={place} fly={fly} updated={data ? `${tr("อัปเดต")} ${formatUpdated(data.meta.generated, lang)}` : null}
               onSelect={openCharger} onLocate={() => { setPlace(null); geo.request(); }}
               controlsBottom={tab === "map" && nearest ? "168px" : "16px"} />
           </Suspense>
         </ClientOnly>
         </div>
+
+        {tab === "map" && loadError && (
+          <div className="absolute inset-x-0 top-1/3 z-[550] flex justify-center px-6">
+            <div className="flex flex-col items-center gap-3 rounded-2xl bg-card px-5 py-4 text-center shadow-lg">
+              <p className="font-semibold">{tr("โหลดข้อมูลไม่สำเร็จ")}</p>
+              <Button variant="secondary" className="h-11 rounded-xl" onClick={() => setAttempt((n) => n + 1)}>{tr("ลองอีกครั้ง")}</Button>
+            </div>
+          </div>
+        )}
 
         {tab === "map" && locating && (
           <div className="pointer-events-none absolute inset-x-0 top-1/3 z-[550] flex justify-center">
@@ -96,12 +123,12 @@ export function ChargerApp() {
           </div>
         )}
 
-        {tab === "list" && <ListView items={visible} loading={locating} favorites={favorites} onFav={toggleFav} onOpen={openCharger} compat={compat} onReset={resetFilters} />}
+        {tab === "list" && <ListView meta={data?.meta ?? null} items={visible} loading={locating || (!data && !loadError)} favorites={favorites} onFav={toggleFav} onOpen={openCharger} compat={compat} onReset={resetFilters} />}
         {tab === "route" && <RoutePanel origin={geo.pos} stops={stops} route={route} setRoute={setRoute} onOpenCharger={openCharger} />}
       </div>
 
       {tab !== "route" && (
-        <SearchBar chargers={views.filter((v) => v.compatible.length)} recents={recents} setRecents={setRecents}
+        <SearchBar chargers={views.filter((v) => v.usable)} recents={recents} setRecents={setRecents}
           onPickCharger={(c) => { setTab("map"); setFly({ lat: c.lat, lng: c.lng, zoom: 15 }); openCharger(c.id); }}
           onPickPlace={(p) => { setPlace(p); setFly({ lat: p.lat, lng: p.lng, zoom: 13 }); }}
           filterCount={filterCount(filters)} onOpenFilters={() => setFilterOpen(true)}
@@ -119,7 +146,7 @@ export function ChargerApp() {
 
       <BottomNav tab={tab} setTab={setTab} routeCount={route.stops.length} />
 
-      <FilterSheet open={filterOpen} onOpenChange={setFilterOpen} filters={filters} setFilters={setFilters} compat={compat} onReset={resetFilters} resultCount={visible.length} />
+      <FilterSheet open={filterOpen} onOpenChange={setFilterOpen} filters={filters} setFilters={setFilters} compat={compat} operators={operators} onReset={resetFilters} resultCount={visible.length} />
       <CarPicker open={carOpen} onOpenChange={setCarOpen} carId={carId} onPick={pickCar} />
       <ChargerDetail c={selected} distanceFromUser={selected ? haversineKm(geo.pos, selected) : 0} onClose={() => setSelectedId(null)} compat={compat}
         fav={selected ? favorites.has(selected.id) : false} onFav={() => selected && toggleFav(selected.id)}

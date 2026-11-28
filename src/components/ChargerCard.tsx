@@ -4,7 +4,7 @@ import { speedTier } from "@/lib/filters";
 import { Navigation, Plus, Check, Zap } from "lucide-react";
 import type { ConnectorType } from "@/data/chargers";
 import { formatKm } from "@/lib/geo";
-import { priceLabel, type ChargerView } from "@/lib/filters";
+import type { ChargerView } from "@/lib/filters";
 import { ConnectorBadges, FavButton, OpenPill } from "./ChargerBits";
 import { Button } from "@/components/ui/button";
 
@@ -17,17 +17,17 @@ export function ChargerCard({ c, nearest, fav, onFav, onOpen, compat }: Props) {
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">{c.operator}</span>
+            <span className="text-xs font-medium text-muted-foreground">{c.operatorLabel}</span>
             {nearest && <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{tr("ใกล้สุด")}</span>}
           </div>
-          <h3 className="mt-0.5 line-clamp-2 font-semibold leading-snug">{c.name}</h3>
+          <h3 className="mt-0.5 line-clamp-2 font-semibold leading-snug">{c.displayName}</h3>
         </div>
         <FavButton fav={fav} onToggle={onFav} className="-mr-1 -mt-1" />
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span className="font-semibold text-primary-deep">{formatKm(c.distance)}</span>
-        <span className="inline-flex items-center gap-0.5"><SpeedBolts tier={speedTier(c.stationKw)} />{c.maxKw} kW</span>
-        <span className="text-muted-foreground">{priceLabel(c)}</span>
+        <span className="inline-flex items-center gap-0.5"><SpeedBolts tier={speedTier(c.stationKw)} />{c.maxKw !== null ? `${c.maxKw} kW` : tr("ไม่ทราบกำลังไฟ")}</span>
+        {c.fee !== null && <span className="text-muted-foreground">{c.fee ? tr("มีค่าบริการ") : tr("ฟรี")}</span>}
         <OpenPill open={c.open} />
       </div>
       <div className="mt-2"><ConnectorBadges c={c} compat={compat} /></div>
@@ -43,13 +43,13 @@ export function NearestCard({ c, inRoute, onOpen, onNavigate, onToggleRoute }: N
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{tr("ใกล้สุด")}</span>
-            <span className="text-xs font-medium text-muted-foreground">{c.operator}</span>
+            <span className="text-xs font-medium text-muted-foreground">{c.operatorLabel}</span>
           </div>
-          <h3 className="mt-1 line-clamp-1 font-semibold">{c.name}</h3>
+          <h3 className="mt-1 line-clamp-1 font-semibold">{c.displayName}</h3>
         </div>
         <div className="text-right">
           <div className="font-bold text-primary-deep">{formatKm(c.distance)}</div>
-          <div className="flex items-center justify-end gap-1 text-xs text-muted-foreground"><SpeedBolts tier={speedTier(c.stationKw)} />{c.maxKw} kW</div>
+          <div className="flex items-center justify-end gap-1 text-xs text-muted-foreground"><SpeedBolts tier={speedTier(c.stationKw)} />{c.maxKw !== null ? `${c.maxKw} kW` : tr("ไม่ทราบกำลังไฟ")}</div>
         </div>
       </div>
       <div className="mt-2 grid grid-cols-2 gap-2">
