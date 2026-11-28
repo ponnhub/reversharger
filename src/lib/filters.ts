@@ -24,7 +24,7 @@ export interface ChargerView extends Charger {
 export function toView(c: Charger, compat: Set<ConnectorType> | null, ref: LatLng, now: Date): ChargerView {
   const compatible = c.connectors.filter((k) => !compat || compat.has(k.type));
   const kws = (list: Connector[]) => list.map((k) => k.kw).filter((k): k is number => k !== null);
-  const all = kws(c.connectors), fit = kws(compatible);
+  const all = [...kws(c.connectors), ...(c.maxKw !== null ? [c.maxKw] : [])], fit = [...kws(compatible), ...(!c.connectors.length && c.maxKw !== null ? [c.maxKw] : [])];
   const en = getLang() === "en";
   const name = en ? c.nameEn ?? c.name : c.nameTh ?? c.name;
   const parsedHours = parseHours(c.hours);
@@ -50,7 +50,7 @@ export function applyFilters(views: ChargerView[], f: Filters, compat: Set<Conne
         const usable = conns.length ? c.compatible.filter((k) => conns.includes(k.type)) : c.compatible;
         if (!usable.length) return false;
         if (f.minKw) { const ks = usable.map((k) => k.kw).filter((k): k is number => k !== null); if (!ks.length || Math.max(...ks) < f.minKw) return false; }
-      } else if (f.connectors?.length || f.minKw) return false; // unknown connectors can't match an explicit choice
+      } else if (f.connectors?.length || (f.minKw && (c.maxKw ?? 0) < f.minKw)) return false; // unknown connectors can't match an explicit choice
       if (f.operators.length && !(c.operator && f.operators.includes(c.operator))) return false;
       if (f.payments.length && !c.payments.some((p) => f.payments.includes(p))) return false;
       if (f.openNow && c.open !== true) return false;

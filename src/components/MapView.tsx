@@ -79,6 +79,7 @@ interface Props {
 export default function MapView({ chargers, nearestId, favorites, user, place, fly, updated, onSelect, onLocate, controlsBottom }: Props) {
   const [map, setMap] = useState<L.Map | null>(null);
   useEffect(() => { if (map && fly) map.flyTo([fly.lat, fly.lng], fly.zoom ?? Math.max(map.getZoom(), 13), { duration: 0.8 }); }, [map, fly]);
+  useEffect(() => { map?.attributionControl.setPosition("bottomleft"); }, [map]);
   useEffect(() => {
     if (!map || !updated) return;
     map.attributionControl.addAttribution(updated);
@@ -86,7 +87,7 @@ export default function MapView({ chargers, nearestId, favorites, user, place, f
   }, [map, updated]);
   const btn = "grid size-11 place-items-center rounded-full bg-card text-foreground shadow-md border transition-colors hover:bg-muted";
   return (
-    <div className="absolute inset-0">
+    <div className="absolute inset-0" style={{ "--attr-bottom": controlsBottom === "16px" ? "0px" : "calc(" + controlsBottom + " - 20px)" } as React.CSSProperties}>
       <MapContainer ref={setMap} center={[user.lat, user.lng]} zoom={12} zoomControl={false} className="h-full w-full">
         <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' maxZoom={19} />
         <Markers chargers={chargers} nearestId={nearestId} favorites={favorites} onSelect={onSelect} />

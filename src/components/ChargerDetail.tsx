@@ -16,6 +16,7 @@ const PLAY_SEARCH = "https://play.google.com/store/search?q=ReverSharger&c=apps"
 const reverShargerUrl = () => (typeof navigator !== "undefined" && /iPhone|iPad|iPod/i.test(navigator.userAgent) ? IOS_URL : PLAY_SEARCH);
 
 const PAY_ICON: Record<Payment, typeof Smartphone> = { app: Smartphone, credit: CreditCard, contactless: Wifi, card: Nfc };
+const SOURCE_LABEL: Record<string, string> = { osm: "OpenStreetMap", ocm: "Open Charge Map", supercharge: "supercharge.info", dgt: "data.go.th" };
 const ACCESS_LABEL: Record<string, string> = { customers: "เฉพาะลูกค้า", permissive: "เปิดให้ใช้ทั่วไป", members: "เฉพาะสมาชิก" };
 
 interface Props {
@@ -65,7 +66,7 @@ export function ChargerDetail({ c, distanceFromUser, onClose, compat, fav, onFav
                       );
                     })}
                   </ul>
-                ) : <Unknown />}
+                ) : c.maxKw !== null ? <span className="text-sm text-muted-foreground">{c.maxKw} kW</span> : <Unknown />}
               </Row>
               {c.points !== null && <Row icon={Zap} title={tr("จำนวนหัวชาร์จ")}><span className="text-sm">{c.points}</span></Row>}
               <Row icon={Clock} title={tr("เวลาเปิด")}>{c.parsedHours ? <div className="flex flex-wrap items-center gap-2 text-sm">{hoursLabel(c.parsedHours)}<OpenPill open={c.open} /></div> : <Unknown />}</Row>
@@ -91,10 +92,13 @@ export function ChargerDetail({ c, distanceFromUser, onClose, compat, fav, onFav
                     <ExternalLink className="size-4" />{tr("เปิดในแอป ReverSharger")}
                   </a>
                 )}
-                <a href={c.osm ? `https://www.openstreetmap.org/${c.osm}` : `https://openchargemap.org/site/poi/details/${c.ocmId}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium text-muted-foreground hover:bg-muted">
-                  <ExternalLink className="size-4" />{c.osm ? tr("ดูใน OpenStreetMap") : tr("ดูใน Open Charge Map")}
-                </a>
+                {(c.osm || c.ocmId) && (
+                  <a href={c.osm ? `https://www.openstreetmap.org/${c.osm}` : `https://openchargemap.org/site/poi/details/${c.ocmId}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium text-muted-foreground hover:bg-muted">
+                    <ExternalLink className="size-4" />{c.osm ? tr("ดูใน OpenStreetMap") : tr("ดูใน Open Charge Map")}
+                  </a>
+                )}
               </div>
+              <p className="pb-3 text-xs text-muted-foreground">{tr("แหล่งข้อมูล")}: {c.sources.map((x) => SOURCE_LABEL[x] ?? x).join(", ")}</p>
             </div>
             <div className="grid grid-cols-2 gap-2 border-t p-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
               <Button className="h-12 rounded-xl text-base" onClick={onNavigate}><Navigation className="size-4" />{tr("นำทาง")}</Button>

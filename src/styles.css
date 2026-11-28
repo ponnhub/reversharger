@@ -212,3 +212,6 @@ body { font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; 
 @utility animate-logo-pulse { animation: logo-pulse 1.4s ease-in-out infinite; }
 @utility bg-splash { background: linear-gradient(160deg, oklch(0.75 0.16 160), oklch(0.5 0.13 158)); }
 
+
+.leaflet-bottom.leaflet-left { bottom: var(--attr-bottom, 0px); max-width: calc(100% - 72px); }
+.leaflet-control-attribution { font-size: 10px; }

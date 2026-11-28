@@ -101,7 +101,7 @@ export function ChargerApp() {
         <div className={tab === "map" ? "absolute inset-0" : "invisible absolute inset-0"}>
         <ClientOnly fallback={<div className="grid h-full place-items-center"><Loader /></div>}>
           <Suspense fallback={<div className="grid h-full place-items-center"><Loader /></div>}>
-            <MapView chargers={visible} nearestId={nearest?.id} favorites={favorites} user={geo.pos} place={place} fly={fly} updated={data ? `${data.meta.ocm ? "Open Charge Map (CC BY 4.0), " : ""}${tr("อัปเดต")} ${formatUpdated(data.meta.generated, lang)}` : null}
+            <MapView chargers={visible} nearestId={nearest?.id} favorites={favorites} user={geo.pos} place={place} fly={fly} updated={data ? `${(data.meta.credits ?? []).join(", ")}${data.meta.credits?.length ? " · " : ""}${tr("อัปเดต")} ${formatUpdated(data.meta.generated, lang)}` : null}
               onSelect={openCharger} onLocate={() => { setPlace(null); geo.request(); }}
               controlsBottom={tab === "map" && nearest ? "168px" : "16px"} />
           </Suspense>

@@ -67,6 +67,7 @@ export const EN: Record<string, string> = {
   "ช่วงที่": "Leg",
   "ภาษา": "Language",
   "ดูใน Maps": "Show on Maps",
+  "แหล่งข้อมูล": "Source",
   "ราคา": "Price",
   "ดูใน Open Charge Map": "View on Open Charge Map",
   "เฉพาะสมาชิก": "Members only",

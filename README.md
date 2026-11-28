@@ -4,3 +4,5 @@ EV charger finder for Thailand. Station data comes from OpenStreetMap (`amenity=
 
 - `node scripts/fetch-chargers.mjs` rebuilds `public/data/chargers-th.json` (pass a saved Overpass response file to reuse it).
 - `.github/workflows/refresh-data.yml` refreshes the data weekly and redeploys.
+
+Sources merged by the fetch script: OpenStreetMap (base), Open Charge Map (needs `OCM_API_KEY`), supercharge.info (open Thai Superchargers; cached copy in `scripts/data/`), and provincial energy office open data from data.go.th (CSV copies in `scripts/data/dgt/`).
