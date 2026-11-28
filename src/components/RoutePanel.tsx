@@ -1,6 +1,6 @@
 import { tr } from "@/lib/i18n";
-import { LangToggle } from "./LangToggle";
-import { ThemeToggle } from "./ThemeToggle";
+import { OverflowMenu } from "./OverflowMenu";
+import type { DataMeta } from "@/data/chargers";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Flag, LocateFixed, MapPin, Search, X, Zap } from "lucide-react";
 import { usePlaceSearch } from "@/hooks/usePlaceSearch";
@@ -13,11 +13,11 @@ import { Loader } from "./Loader";
 export interface RouteDest { name: string; lat: number; lng: number }
 export interface RouteState { stops: string[]; dest: RouteDest | null }
 
-interface Props { origin: LatLng; stops: ChargerView[]; route: RouteState; setRoute: (r: RouteState) => void; onOpenCharger: (id: string) => void }
+interface Props { origin: LatLng; stops: ChargerView[]; route: RouteState; setRoute: (r: RouteState) => void; onOpenCharger: (id: string) => void; meta: DataMeta | null; carName: string; onOpenCar: () => void }
 
 const open = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
 
-export function RoutePanel({ origin, stops, route, setRoute, onOpenCharger }: Props) {
+export function RoutePanel({ origin, stops, route, setRoute, onOpenCharger, meta, carName, onOpenCar }: Props) {
   const [q, setQ] = useState("");
   const { places, loading } = usePlaceSearch(route.dest ? "" : q);
   const move = (i: number, d: number) => {
@@ -34,9 +34,10 @@ export function RoutePanel({ origin, stops, route, setRoute, onOpenCharger }: Pr
     <div className="absolute inset-0 overflow-y-auto bg-background pt-[calc(env(safe-area-inset-top)+16px)] pb-[calc(env(safe-area-inset-bottom)+84px)]">
       <div className="mx-auto max-w-xl space-y-3 px-3">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2"><h2 className="text-xl font-bold">{tr("เส้นทาง")}</h2><LangToggle /><ThemeToggle /></div>
+          <div className="flex items-center gap-2"><h2 className="text-xl font-bold">{tr("เส้นทาง")}</h2></div>
           <div className="flex items-center gap-1">
             {(stops.length > 0 || dest) && <button type="button" onClick={() => setRoute({ stops: [], dest: null })} className="min-h-11 px-2 text-sm font-medium text-destructive">{tr("ล้างเส้นทาง")}</button>}
+            <OverflowMenu carName={carName} onOpenCar={onOpenCar} meta={meta} />
           </div>
         </div>
 

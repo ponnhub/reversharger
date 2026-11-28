@@ -123,8 +123,8 @@ export function ChargerApp() {
           </div>
         )}
 
-        {tab === "list" && <ListView meta={data?.meta ?? null} items={visible} loading={locating || (!data && !loadError)} favorites={favorites} onFav={toggleFav} onOpen={openCharger} compat={compat} onReset={resetFilters} />}
-        {tab === "route" && <RoutePanel origin={geo.pos} stops={stops} route={route} setRoute={setRoute} onOpenCharger={openCharger} />}
+        {tab === "list" && <ListView hasPlace={!!place} meta={data?.meta ?? null} items={visible} loading={locating || (!data && !loadError)} favorites={favorites} onFav={toggleFav} onOpen={openCharger} compat={compat} onReset={resetFilters} />}
+        {tab === "route" && <RoutePanel meta={data?.meta ?? null} carName={car.any ? tr("ทุกหัวชาร์จ") : car.name} onOpenCar={() => setCarOpen(true)} origin={geo.pos} stops={stops} route={route} setRoute={setRoute} onOpenCharger={openCharger} />}
       </div>
 
       {tab !== "route" && (
@@ -133,7 +133,7 @@ export function ChargerApp() {
           onPickPlace={(p) => { setPlace(p); setFly({ lat: p.lat, lng: p.lng, zoom: 13 }); }}
           filterCount={filterCount(filters)} onOpenFilters={() => setFilterOpen(true)}
           carName={car.any ? tr("ทุกหัวชาร์จ") : car.name} onOpenCar={() => setCarOpen(true)}
-          placeName={place?.name ?? null} onClearPlace={() => { setPlace(null); setFly({ ...geo.pos, zoom: 12 }); }} />
+          meta={data?.meta ?? null} placeName={place?.name ?? null} onClearPlace={() => { setPlace(null); setFly({ ...geo.pos, zoom: 12 }); }} />
       )}
 
       {tab === "map" && nearest && (

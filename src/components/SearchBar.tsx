@@ -1,8 +1,8 @@
 import { tr } from "@/lib/i18n";
-import { LangToggle } from "./LangToggle";
-import { ThemeToggle } from "./ThemeToggle";
+import { OverflowMenu } from "./OverflowMenu";
+import type { DataMeta } from "@/data/chargers";
 import { useMemo, useState } from "react";
-import { ArrowLeft, Car, Clock, MapPin, Search, SlidersHorizontal, X, Zap } from "lucide-react";
+import { ArrowLeft, Clock, MapPin, Search, SlidersHorizontal, X, Zap } from "lucide-react";
 import { usePlaceSearch, type Place } from "@/hooks/usePlaceSearch";
 import type { ChargerView } from "@/lib/filters";
 import { formatKm } from "@/lib/geo";
@@ -12,7 +12,7 @@ interface Props {
   chargers: ChargerView[]; recents: string[]; setRecents: (r: string[]) => void;
   onPickCharger: (c: ChargerView) => void; onPickPlace: (p: Place) => void;
   filterCount: number; onOpenFilters: () => void; carName: string; onOpenCar: () => void;
-  placeName: string | null; onClearPlace: () => void;
+  placeName: string | null; onClearPlace: () => void; meta: DataMeta | null;
 }
 
 export function SearchBar(p: Props) {
@@ -47,6 +47,7 @@ export function SearchBar(p: Props) {
               <SlidersHorizontal className="size-5" />
               {p.filterCount > 0 && <span className="absolute right-0.5 top-0.5 grid size-4.5 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{p.filterCount}</span>}
             </button>
+            {!open && <OverflowMenu carName={p.carName} onOpenCar={p.onOpenCar} meta={p.meta} />}
           </div>
 
           {open ? (
@@ -95,23 +96,14 @@ export function SearchBar(p: Props) {
               )}
             </div>
           ) : (
-            <div className="mt-2 flex items-start justify-between gap-2">
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <ThemeToggle />
-                {p.placeName && (
-                  <span className="inline-flex max-w-[60vw] items-center gap-1 rounded-full bg-foreground pl-3 text-sm text-background shadow-md">
-                    <span className="truncate">{tr("ใกล้")} {p.placeName}</span>
-                    <button type="button" aria-label={tr("กลับไปตำแหน่งของฉัน")} onClick={p.onClearPlace} className="grid size-9 shrink-0 place-items-center rounded-full"><X className="size-4" /></button>
-                  </span>
-                )}
+            p.placeName && (
+              <div className="mt-2 flex">
+                <span className="inline-flex max-w-[80vw] items-center gap-1 rounded-full bg-foreground pl-3 text-sm text-background shadow-md">
+                  <span className="truncate">{tr("ใกล้")} {p.placeName}</span>
+                  <button type="button" aria-label={tr("กลับไปตำแหน่งของฉัน")} onClick={p.onClearPlace} className="grid size-9 shrink-0 place-items-center rounded-full"><X className="size-4" /></button>
+                </span>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5">
-              <LangToggle />
-              <button type="button" onClick={p.onOpenCar} aria-label={tr("เลือกรถ")} className="inline-flex h-9 max-w-[34vw] shrink-0 items-center gap-1.5 rounded-full border bg-card px-3 text-sm font-medium shadow-md">
-                <Car className="size-4 shrink-0 text-primary" /><span className="truncate">{p.carName}</span>
-              </button>
-              </div>
-            </div>
+            )
           )}
         </div>
       </div>

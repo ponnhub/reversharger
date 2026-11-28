@@ -67,6 +67,8 @@ export const EN: Record<string, string> = {
   "ช่วงที่": "Leg",
   "ภาษา": "Language",
   "ดูใน Maps": "Show on Maps",
+  "เพิ่มเติม": "More",
+  "รถ": "Vehicle",
   "ธีม": "Theme",
   "สว่าง": "Light",
   "มืด": "Dark",
