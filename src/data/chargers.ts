@@ -1,0 +1,56 @@
+// SAMPLE DATA ONLY — every charger, coordinate, price and note below is invented for this prototype.
+export type ConnectorType = "CCS2" | "Type2" | "CHAdeMO" | "GBT";
+export type Payment = "app" | "promptpay" | "credit" | "rfid" | "rsapp" | "the1";
+export type Operator = "PEA Volta" | "EA Anywhere" | "EleXA" | "PTT EV Station PluZ" | "MEA" | "ReverSharger";
+export type Hours = { allDay: true } | { open: string; close: string };
+
+export interface Connector { type: ConnectorType; kw: number; count: number }
+export interface Charger {
+  id: string; name: string; operator: Operator; address: string; lat: number; lng: number;
+  connectors: Connector[]; hours: Hours; pricePerKwh: number; priceMax?: number;
+  payments: Payment[]; notes: string;
+}
+
+export const OPERATORS: Operator[] = ["PEA Volta", "EA Anywhere", "EleXA", "PTT EV Station PluZ", "MEA", "ReverSharger"];
+export const CONNECTOR_TYPES: ConnectorType[] = ["CCS2", "Type2", "CHAdeMO", "GBT"];
+export const CONNECTOR_LABEL: Record<string, string> = { CCS2: "CCS2", Type2: "Type 2", CHAdeMO: "CHAdeMO", GBT: "GB/T", Type1: "Type 1" };
+export const PAYMENTS: Payment[] = ["app", "promptpay", "credit", "rfid", "rsapp", "the1"];
+export const PAYMENT_LABEL: Record<Payment, string> = { app: "แอป", promptpay: "QR PromptPay", credit: "บัตรเครดิต", rfid: "RFID", rsapp: "แอป ReverSharger", the1: "แต้ม The 1" };
+
+const D = (h: string, c: string): Hours => ({ open: h, close: c });
+const ALL: Hours = { allDay: true };
+
+export const CHARGERS: Charger[] = [
+  { id: "c01", name: "สยามพารากอน ลานจอด P2", operator: "EA Anywhere", address: "ปทุมวัน กรุงเทพฯ", lat: 13.7462, lng: 100.5347, connectors: [{ type: "CCS2", kw: 120, count: 2 }, { type: "Type2", kw: 22, count: 2 }], hours: D("10:00", "22:00"), pricePerKwh: 7.5, payments: ["app", "credit"], notes: "ที่จอดชั้น B2" },
+  { id: "c02", name: "เซ็นทรัล ลาดพร้าว", operator: "EleXA", address: "จตุจักร กรุงเทพฯ", lat: 13.8166, lng: 100.561, connectors: [{ type: "CCS2", kw: 150, count: 2 }], hours: D("10:00", "22:00"), pricePerKwh: 7.9, payments: ["app", "promptpay"], notes: "ค่าจอดฟรี 2 ชม." },
+  { id: "c03", name: "PTT วิภาวดี อารีย์", operator: "PTT EV Station PluZ", address: "พญาไท กรุงเทพฯ", lat: 13.7799, lng: 100.5446, connectors: [{ type: "CCS2", kw: 120, count: 2 }], hours: ALL, pricePerKwh: 7.0, payments: ["app", "promptpay", "credit"], notes: "ต้องสแกนในแอป" },
+  { id: "c04", name: "MEA คลองเตย", operator: "MEA", address: "คลองเตย กรุงเทพฯ", lat: 13.721, lng: 100.559, connectors: [{ type: "Type2", kw: 22, count: 4 }, { type: "CCS2", kw: 50, count: 1 }], hours: D("08:00", "17:00"), pricePerKwh: 6.5, payments: ["app", "rfid"], notes: "จอดหน้าอาคาร" },
+  { id: "c05", name: "เซ็นทรัล พระราม 9", operator: "EA Anywhere", address: "ห้วยขวาง กรุงเทพฯ", lat: 13.759, lng: 100.566, connectors: [{ type: "CCS2", kw: 180, count: 2 }, { type: "Type2", kw: 22, count: 2 }], hours: D("10:00", "22:00"), pricePerKwh: 7.5, priceMax: 8.5, payments: ["app", "credit"], notes: "ที่จอดชั้น B1" },
+  { id: "c06", name: "เมกาบางนา", operator: "PEA Volta", address: "บางพลี สมุทรปราการ", lat: 13.647, lng: 100.68, connectors: [{ type: "CCS2", kw: 120, count: 2 }, { type: "CHAdeMO", kw: 50, count: 1 }], hours: D("10:00", "22:00"), pricePerKwh: 7.2, payments: ["app", "promptpay"], notes: "ลานจอดฝั่ง IKEA" },
+  { id: "c07", name: "PTT บางนา-ตราด กม.8", operator: "PTT EV Station PluZ", address: "บางพลี สมุทรปราการ", lat: 13.668, lng: 100.665, connectors: [{ type: "CCS2", kw: 150, count: 2 }], hours: ALL, pricePerKwh: 7.0, payments: ["app", "promptpay", "credit"], notes: "มีร้านกาแฟ" },
+  { id: "c08", name: "สุวรรณภูมิ ลานจอดระยะยาว", operator: "PEA Volta", address: "บางพลี สมุทรปราการ", lat: 13.69, lng: 100.7501, connectors: [{ type: "CCS2", kw: 120, count: 2 }, { type: "Type2", kw: 22, count: 2 }], hours: ALL, pricePerKwh: 7.2, payments: ["app", "promptpay", "rfid"], notes: "มีค่าจอดรถ" },
+  { id: "c09", name: "ดอนเมือง อาคารจอดรถ", operator: "EleXA", address: "ดอนเมือง กรุงเทพฯ", lat: 13.9126, lng: 100.6068, connectors: [{ type: "CCS2", kw: 50, count: 2 }, { type: "Type2", kw: 7, count: 2 }], hours: ALL, pricePerKwh: 7.5, payments: ["app", "promptpay"], notes: "ชั้น 3 โซน C" },
+  { id: "c10", name: "ฟิวเจอร์พาร์ค รังสิต", operator: "PEA Volta", address: "ธัญบุรี ปทุมธานี", lat: 13.989, lng: 100.617, connectors: [{ type: "CCS2", kw: 120, count: 2 }], hours: D("10:00", "22:00"), pricePerKwh: 7.2, payments: ["app", "promptpay"], notes: "ค่าจอดฟรี 3 ชม." },
+  { id: "c11", name: "PTT รังสิต-นครนายก", operator: "PTT EV Station PluZ", address: "ธัญบุรี ปทุมธานี", lat: 14.025, lng: 100.665, connectors: [{ type: "CCS2", kw: 150, count: 2 }], hours: ALL, pricePerKwh: 7.0, payments: ["app", "promptpay", "credit"], notes: "ต้องสแกนในแอป" },
+  { id: "c12", name: "เซ็นทรัล เวสต์วิลล์", operator: "EA Anywhere", address: "บางกรวย นนทบุรี", lat: 13.791, lng: 100.443, connectors: [{ type: "CCS2", kw: 120, count: 2 }, { type: "Type2", kw: 22, count: 2 }], hours: D("10:00", "22:00"), pricePerKwh: 7.5, payments: ["app", "credit"], notes: "ที่จอดชั้น 1" },
+  { id: "c13", name: "เซ็นทรัล ปิ่นเกล้า", operator: "MEA", address: "บางกอกน้อย กรุงเทพฯ", lat: 13.778, lng: 100.476, connectors: [{ type: "Type2", kw: 22, count: 3 }], hours: D("10:00", "22:00"), pricePerKwh: 6.8, payments: ["app", "rfid"], notes: "อาคารจอดรถชั้น 4" },
+  { id: "c14", name: "ลานจอดวงเวียนใหญ่ ธนบุรี", operator: "EleXA", address: "คลองสาน กรุงเทพฯ", lat: 13.722, lng: 100.492, connectors: [{ type: "CCS2", kw: 50, count: 1 }, { type: "Type2", kw: 22, count: 2 }], hours: ALL, pricePerKwh: 7.5, payments: ["app", "promptpay"], notes: "มีค่าจอดรถ" },
+  { id: "c15", name: "เดอะมอลล์ บางแค", operator: "PEA Volta", address: "บางแค กรุงเทพฯ", lat: 13.713, lng: 100.407, connectors: [{ type: "CCS2", kw: 120, count: 2 }, { type: "CHAdeMO", kw: 50, count: 1 }], hours: D("10:00", "22:00"), pricePerKwh: 7.2, payments: ["app", "promptpay"], notes: "ลานจอดด้านหลัง" },
+  { id: "c16", name: "PTT แจ้งวัฒนะ ปากเกร็ด", operator: "PTT EV Station PluZ", address: "ปากเกร็ด นนทบุรี", lat: 13.905, lng: 100.528, connectors: [{ type: "CCS2", kw: 120, count: 2 }], hours: ALL, pricePerKwh: 7.0, payments: ["app", "promptpay", "credit"], notes: "มีร้านสะดวกซื้อ" },
+  { id: "c17", name: "อิมแพ็ค เมืองทองธานี", operator: "EA Anywhere", address: "ปากเกร็ด นนทบุรี", lat: 13.912, lng: 100.547, connectors: [{ type: "CCS2", kw: 150, count: 2 }, { type: "Type2", kw: 22, count: 4 }], hours: D("08:00", "22:00"), pricePerKwh: 7.5, payments: ["app", "credit"], notes: "ลานจอด P3" },
+  { id: "c18", name: "อิมพีเรียล สำโรง", operator: "PEA Volta", address: "เมืองสมุทรปราการ สมุทรปราการ", lat: 13.645, lng: 100.596, connectors: [{ type: "CCS2", kw: 50, count: 2 }, { type: "Type2", kw: 7, count: 2 }], hours: D("10:00", "21:00"), pricePerKwh: 7.2, payments: ["app", "promptpay"], notes: "ที่จอดชั้น 2" },
+  { id: "c19", name: "PTT พระราม 2 มหาชัย", operator: "PTT EV Station PluZ", address: "เมืองสมุทรสาคร สมุทรสาคร", lat: 13.583, lng: 100.315, connectors: [{ type: "CCS2", kw: 150, count: 2 }], hours: ALL, pricePerKwh: 7.0, payments: ["app", "promptpay", "credit"], notes: "ขาออกกรุงเทพฯ" },
+  { id: "c20", name: "เซ็นทรัล มหาชัย", operator: "EleXA", address: "เมืองสมุทรสาคร สมุทรสาคร", lat: 13.556, lng: 100.281, connectors: [{ type: "CCS2", kw: 120, count: 2 }], hours: D("10:00", "22:00"), pricePerKwh: 7.9, payments: ["app", "promptpay"], notes: "ค่าจอดฟรี 2 ชม." },
+  { id: "c21", name: "ลานจอดองค์พระปฐมเจดีย์", operator: "PEA Volta", address: "เมืองนครปฐม นครปฐม", lat: 13.8199, lng: 100.06, connectors: [{ type: "CCS2", kw: 50, count: 1 }, { type: "Type2", kw: 22, count: 2 }], hours: D("06:00", "20:00"), pricePerKwh: 7.2, payments: ["app", "promptpay"], notes: "ทางเข้าฝั่งตะวันออก" },
+  { id: "c22", name: "PTT ศาลายา", operator: "PTT EV Station PluZ", address: "พุทธมณฑล นครปฐม", lat: 13.796, lng: 100.32, connectors: [{ type: "CCS2", kw: 120, count: 2 }], hours: ALL, pricePerKwh: 7.0, payments: ["app", "promptpay", "credit"], notes: "ต้องสแกนในแอป" },
+  { id: "c23", name: "ลานจอดวัดโสธรฯ", operator: "PEA Volta", address: "เมืองฉะเชิงเทรา ฉะเชิงเทรา", lat: 13.677, lng: 101.066, connectors: [{ type: "Type2", kw: 22, count: 2 }, { type: "CCS2", kw: 50, count: 1 }], hours: D("07:00", "19:00"), pricePerKwh: 7.2, payments: ["app", "promptpay"], notes: "ใกล้ทางเข้าหลัก" },
+  { id: "c24", name: "หาดบางแสน ลานจอดริมหาด", operator: "PEA Volta", address: "เมืองชลบุรี ชลบุรี", lat: 13.286, lng: 100.915, connectors: [{ type: "CCS2", kw: 120, count: 2 }, { type: "Type2", kw: 22, count: 2 }], hours: ALL, pricePerKwh: 7.2, payments: ["app", "promptpay", "rfid"], notes: "ใกล้แหลมแท่น" },
+  { id: "c25", name: "MEA สามเสน", operator: "MEA", address: "ดุสิต กรุงเทพฯ", lat: 13.79, lng: 100.532, connectors: [{ type: "Type2", kw: 7, count: 2 }, { type: "Type2", kw: 22, count: 2 }], hours: D("08:00", "20:00"), pricePerKwh: 6.5, payments: ["app", "rfid"], notes: "จอดได้ 4 ชม." },
+  { id: "c26", name: "ซีคอนสแควร์ ศรีนครินทร์", operator: "EleXA", address: "ประเวศ กรุงเทพฯ", lat: 13.694, lng: 100.648, connectors: [{ type: "CCS2", kw: 180, count: 2 }, { type: "Type2", kw: 22, count: 2 }], hours: D("10:00", "22:00"), pricePerKwh: 7.9, priceMax: 8.9, payments: ["app", "promptpay", "credit"], notes: "ที่จอดชั้น B1" },
+  { id: "c27", name: "โชว์รูม BYD รัชดาภิเษก", operator: "ReverSharger", address: "ดินแดง กรุงเทพฯ", lat: 13.769, lng: 100.5712, connectors: [{ type: "CCS2", kw: 360, count: 2 }, { type: "CCS2", kw: 120, count: 2 }], hours: D("09:00", "19:00"), pricePerKwh: 9.0, priceMax: 10.5, payments: ["rsapp", "credit", "the1"], notes: "รับทุกยี่ห้อ" },
+  { id: "c28", name: "บางจาก พระราม 3", operator: "ReverSharger", address: "ยานนาวา กรุงเทพฯ", lat: 13.6958, lng: 100.5385, connectors: [{ type: "CCS2", kw: 120, count: 2 }, { type: "Type2", kw: 22, count: 2 }], hours: ALL, pricePerKwh: 8.5, payments: ["rsapp", "credit", "the1"], notes: "มีร้านกาแฟ" },
+  { id: "c29", name: "บางจาก วิภาวดี", operator: "ReverSharger", address: "หลักสี่ กรุงเทพฯ", lat: 13.8668, lng: 100.5612, connectors: [{ type: "CCS2", kw: 360, count: 2 }], hours: ALL, pricePerKwh: 9.5, priceMax: 11, payments: ["rsapp", "credit", "the1"], notes: "รับทุกยี่ห้อ" },
+  { id: "c30", name: "โชว์รูม BYD บางนา", operator: "ReverSharger", address: "บางนา กรุงเทพฯ", lat: 13.6672, lng: 100.6035, connectors: [{ type: "CCS2", kw: 120, count: 2 }, { type: "Type2", kw: 22, count: 2 }], hours: D("09:00", "19:00"), pricePerKwh: 8.9, payments: ["rsapp", "credit", "the1"], notes: "จอดหน้าโชว์รูม" },
+  { id: "c31", name: "เซ็นทรัล เวสต์เกต", operator: "ReverSharger", address: "บางใหญ่ นนทบุรี", lat: 13.8777, lng: 100.4125, connectors: [{ type: "CCS2", kw: 360, count: 1 }, { type: "CCS2", kw: 120, count: 2 }], hours: D("10:00", "22:00"), pricePerKwh: 9.0, priceMax: 10, payments: ["rsapp", "credit", "the1"], notes: "ที่จอดชั้น B1" },
+  { id: "c32", name: "คอนโด ศรีนครินทร์", operator: "ReverSharger", address: "ประเวศ กรุงเทพฯ", lat: 13.7035, lng: 100.648, connectors: [{ type: "Type2", kw: 22, count: 4 }, { type: "CCS2", kw: 120, count: 1 }], hours: ALL, pricePerKwh: 7.5, payments: ["rsapp", "credit", "the1"], notes: "ลานจอดด้านหลัง" },
+];
