@@ -28,7 +28,7 @@ jobs:
           if git diff --quiet -I'"generated":"[^"]*"' -- public/data/chargers-th.json; then
             echo "No station changes."; git checkout -- public/data/chargers-th.json; exit 0
           fi
-          git add public/data/chargers-th.json scripts/data/supercharge-th.json
+          git add public/data/chargers-th.json scripts/data/supercharge-th.json scripts/data/overpass-th.json
           git commit -m "Refresh charger data from OpenStreetMap"
           git push
           gh workflow run pages.yml

@@ -18,16 +18,22 @@ const UA = "reversharger-pages/1.0 (+https://github.com/ponnhub/reversharger)";
 async function fetchOverpass() {
   // `node scripts/fetch-chargers.mjs overpass.json` re-uses a saved Overpass response instead of querying
   if (process.argv[2]) return JSON.parse(readFileSync(process.argv[2], "utf8"));
+  const cache = DATA_DIR + "overpass-th.json";
   let last;
-  for (const url of [...ENDPOINTS, ...ENDPOINTS]) {
-    try {
-      const r = await fetch(url, { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body: "data=" + encodeURIComponent(QUERY), signal: AbortSignal.timeout(90000) });
-      if (!r.ok) throw new Error(`${url} -> HTTP ${r.status}`);
-      const j = await r.json();
-      if (!Array.isArray(j.elements) || j.elements.length < 100) throw new Error(`${url} -> only ${j.elements?.length} elements`);
-      return j;
-    } catch (e) { last = e; console.error("overpass failed:", String(e)); }
+  for (let round = 0; round < 4; round++) {
+    for (const url of ENDPOINTS) {
+      try {
+        const r = await fetch(url, { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body: "data=" + encodeURIComponent(QUERY), signal: AbortSignal.timeout(60000) });
+        if (!r.ok) throw new Error(`${url} -> HTTP ${r.status}`);
+        const j = await r.json();
+        if (!Array.isArray(j.elements) || j.elements.length < 100) throw new Error(`${url} -> only ${j.elements?.length} elements`);
+        writeFileSync(cache, JSON.stringify(j));
+        return j;
+      } catch (e) { last = e; console.error("overpass failed:", String(e)); }
+    }
+    await new Promise((r) => setTimeout(r, 20000));
   }
+  if (existsSync(cache)) { console.error("Overpass unavailable, using the last saved response:", String(last)); return JSON.parse(readFileSync(cache, "utf8")); }
   throw last;
 }
 
