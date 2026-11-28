@@ -18,3 +18,29 @@ export function appleLegs(origin: LatLng, stops: LatLng[], dest: LatLng): string
   for (let i = 1; i < pts.length; i++) legs.push(appleMapsUrl(pts[i - 1]!, pts[i]!));
   return legs;
 }
+
+/** Station fields needed to find its place card in a maps app */
+export interface PlaceQuery { name: string | null; nameEn: string | null; nameTh: string | null; operator: string | null; lat: number; lng: number }
+
+// "EV Station", "Charging station", "Car charging" … name the kind of place, not the place
+const GENERIC_NAME = /^(ev|car|electric)?\s*(vehicle\s*)?(charging|charger|charge)?\s*(station|point)?$/i;
+
+/** Search text for a station: its real name; the operator is added (or used alone) when the name is missing or generic */
+export function placeSearchText(c: PlaceQuery): string {
+  const name = (c.name ?? c.nameEn ?? c.nameTh ?? "").trim();
+  const op = c.operator?.trim() ?? "";
+  if (name && !GENERIC_NAME.test(name)) return name;
+  if (op) return name && !name.toLowerCase().includes(op.toLowerCase()) ? `${op} ${name}` : op;
+  return name;
+}
+
+/** Google Maps search near the station's coordinates, so Maps shows its own place card for that name */
+export function googleShowUrl(c: PlaceQuery): string {
+  const q = placeSearchText(c);
+  const at = `${c.lat.toFixed(6)},${c.lng.toFixed(6)}`;
+  return q ? `https://www.google.com/maps/search/${encodeURIComponent(q)}/@${at},17z` : `https://www.google.com/maps/search/?api=1&query=${at}`;
+}
+export function appleShowUrl(c: PlaceQuery): string {
+  const q = placeSearchText(c);
+  return `https://maps.apple.com/?${q ? `q=${encodeURIComponent(q)}&` : ""}ll=${c.lat.toFixed(6)},${c.lng.toFixed(6)}`;
+}

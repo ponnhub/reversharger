@@ -14,7 +14,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Fetch stations from OpenStreetMap (Overpass)
+      - name: Fetch stations from OpenStreetMap (Overpass) and Open Charge Map
+        env:
+          OCM_API_KEY: ${{ secrets.OCM_API_KEY }}
         run: node scripts/fetch-chargers.mjs
       - name: Commit and redeploy if changed
         env:

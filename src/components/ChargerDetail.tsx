@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { formatKm } from "@/lib/geo";
 import { hoursLabel } from "@/lib/hours";
 import { speedTier, type ChargerView } from "@/lib/filters";
+import { appleShowUrl, googleShowUrl } from "@/lib/routes";
 import { SpeedBolts } from "./SpeedBolts";
 import { cn } from "@/lib/utils";
 import { FavButton, OpenPill } from "./ChargerBits";
@@ -15,7 +16,7 @@ const PLAY_SEARCH = "https://play.google.com/store/search?q=ReverSharger&c=apps"
 const reverShargerUrl = () => (typeof navigator !== "undefined" && /iPhone|iPad|iPod/i.test(navigator.userAgent) ? IOS_URL : PLAY_SEARCH);
 
 const PAY_ICON: Record<Payment, typeof Smartphone> = { app: Smartphone, credit: CreditCard, contactless: Wifi, card: Nfc };
-const ACCESS_LABEL: Record<string, string> = { customers: "เฉพาะลูกค้า", permissive: "เปิดให้ใช้ทั่วไป" };
+const ACCESS_LABEL: Record<string, string> = { customers: "เฉพาะลูกค้า", permissive: "เปิดให้ใช้ทั่วไป", members: "เฉพาะสมาชิก" };
 
 interface Props {
   c: ChargerView | null; distanceFromUser: number; onClose: () => void; compat: Set<ConnectorType> | null;
@@ -69,6 +70,7 @@ export function ChargerDetail({ c, distanceFromUser, onClose, compat, fav, onFav
               {c.points !== null && <Row icon={Zap} title={tr("จำนวนหัวชาร์จ")}><span className="text-sm">{c.points}</span></Row>}
               <Row icon={Clock} title={tr("เวลาเปิด")}>{c.parsedHours ? <div className="flex flex-wrap items-center gap-2 text-sm">{hoursLabel(c.parsedHours)}<OpenPill open={c.open} /></div> : <Unknown />}</Row>
               <Row icon={Banknote} title={tr("ค่าบริการ")}>{c.fee === null ? <Unknown /> : <span className="text-sm">{c.fee ? tr("มีค่าบริการ") : tr("ฟรี")}</span>}</Row>
+              {c.priceNote && /thb|฿|baht|kwh|hour|min/i.test(c.priceNote) && <Row icon={Banknote} title={tr("ราคา")}><span className="text-sm">{c.priceNote}</span></Row>}
               <Row icon={CreditCard} title={tr("การชำระเงิน")}>
                 {c.payments.length ? (
                   <div className="flex flex-wrap gap-1.5">
@@ -78,13 +80,19 @@ export function ChargerDetail({ c, distanceFromUser, onClose, compat, fav, onFav
               </Row>
               {c.access && <Row icon={Lock} title={tr("การเข้าใช้")}><span className="text-sm">{ACCESS_LABEL[c.access] ? tr(ACCESS_LABEL[c.access]!) : c.access}</span></Row>}
               <div className="flex flex-wrap gap-2 py-3">
+                <a href={googleShowUrl(c)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium text-primary-deep hover:bg-muted">
+                  <MapPin className="size-4" />{tr("ดูใน Maps")}
+                </a>
+                <a href={appleShowUrl(c)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium text-muted-foreground hover:bg-muted">
+                  <MapPin className="size-4" />Apple Maps
+                </a>
                 {c.operator === "ReverSharger" && (
                   <a href={reverShargerUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium text-primary-deep hover:bg-muted">
                     <ExternalLink className="size-4" />{tr("เปิดในแอป ReverSharger")}
                   </a>
                 )}
-                <a href={`https://www.openstreetmap.org/${c.osm}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium text-muted-foreground hover:bg-muted">
-                  <ExternalLink className="size-4" />{tr("ดูใน OpenStreetMap")}
+                <a href={c.osm ? `https://www.openstreetmap.org/${c.osm}` : `https://openchargemap.org/site/poi/details/${c.ocmId}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium text-muted-foreground hover:bg-muted">
+                  <ExternalLink className="size-4" />{c.osm ? tr("ดูใน OpenStreetMap") : tr("ดูใน Open Charge Map")}
                 </a>
               </div>
             </div>
