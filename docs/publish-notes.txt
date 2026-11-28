@@ -1,0 +1,7 @@
+After `gh auth status` shows ponnhub:
+ cd /workspace/reversharger-pages && rm -f PUBLISH-NOTES.txt
+ git init -b main && git add -A && git commit -m "ReverSharger / Charge Near Me preview"
+ gh repo create ponnhub/reversharger --public --source=. --push   (name taken -> ev-charger-finder, and change VITE_BASE in .github/workflows/pages.yml)
+ gh api -X POST repos/ponnhub/reversharger/pages -f build_type=workflow
+ gh run watch ; curl -I https://ponnhub.github.io/reversharger/
+ node /workspace/shot-tool/pg.mjs https://ponnhub.github.io/reversharger/ /workspace/ev-charger-shots/pages/
