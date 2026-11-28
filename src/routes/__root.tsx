@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 const BOOT_CSS = `#boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(160deg,#34d399,#047857);color:#fff;font-family:"Noto Sans Thai",system-ui,sans-serif;transition:opacity .4s}#boot.gone{opacity:0;pointer-events:none}#boot img{width:96px;height:96px;border-radius:22%;box-shadow:0 0 0 4px rgba(255,255,255,.7),0 10px 30px rgba(0,0,0,.2);animation:bp 1.4s ease-in-out infinite}#boot b{font-size:24px;font-weight:700}@keyframes bp{50%{transform:scale(1.08)}}`;
 
@@ -116,6 +117,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body>
         <style dangerouslySetInnerHTML={{ __html: BOOT_CSS }} />

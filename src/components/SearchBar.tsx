@@ -1,5 +1,6 @@
 import { tr } from "@/lib/i18n";
 import { LangToggle } from "./LangToggle";
+import { ThemeToggle } from "./ThemeToggle";
 import { useMemo, useState } from "react";
 import { ArrowLeft, Car, Clock, MapPin, Search, SlidersHorizontal, X, Zap } from "lucide-react";
 import { usePlaceSearch, type Place } from "@/hooks/usePlaceSearch";
@@ -96,6 +97,7 @@ export function SearchBar(p: Props) {
           ) : (
             <div className="mt-2 flex items-start justify-between gap-2">
               <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                <ThemeToggle />
                 {p.placeName && (
                   <span className="inline-flex max-w-[60vw] items-center gap-1 rounded-full bg-foreground pl-3 text-sm text-background shadow-md">
                     <span className="truncate">{tr("ใกล้")} {p.placeName}</span>
