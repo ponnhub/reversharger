@@ -1,21 +1,125 @@
 [
-  { "id": "pluz", "name": "EV Station PluZ", "op": "pluz|ev station plu|^ptt|^or$|ptt oil|ปตท|พีทีที|พลัซ", "nm": "pluz|พลัซ", "logo": "pluz.png" },
-  { "id": "elexa", "name": "EleXA", "op": "elex|egat|กฟผ", "nm": "elex", "logo": "elexa.png" },
-  { "id": "pea-volta", "name": "PEA VOLTA", "op": "volta|^pea$|provincial (electricity|power) authority|กฟภ", "nm": "volta", "logo": "pea-volta.png" },
-  { "id": "ea-anywhere", "name": "EA Anywhere", "op": "^e\\.?\\s?a\\b|ea\\s*anywhere|e\\s*anywhere|energy absolute", "nm": "ea\\s*anywhere", "logo": "ea-anywhere.png" },
-  { "id": "mea-ev", "name": "MEA EV", "op": "^mea\\b|metropolitan electricity|กฟน", "nm": "mea\\s*ev" },
-  { "id": "tesla", "name": "Tesla", "op": "tesla", "nm": "tesla", "logo": "tesla.svg" },
-  { "id": "spark", "name": "Spark EV", "op": "spark", "nm": "spark\\s*ev" },
-  { "id": "evolt", "name": "EVolt (Bangchak)", "op": "evolt|bangchak|บางจาก", "nm": "evolt" },
-  { "id": "altervim", "name": "Altervim", "op": "altervim", "nm": "altervim" },
-  { "id": "reversharger", "name": "ReverSharger", "op": "r[eê]ver|sharge", "nm": "reversharger" },
-  { "id": "charge-plus", "name": "Charge+", "op": "charge\\s*(\\+|plus)", "nm": "charge\\s*\\+" },
-  { "id": "termfai", "name": "Termfai", "op": "termfai|เติมไฟ", "nm": "termfai" },
-  { "id": "mg", "name": "MG Super Charge", "op": "^mg\\b|mg\\s*super", "nm": "mg\\s*super" },
-  { "id": "byd", "name": "BYD", "op": "byd", "nm": "" },
-  { "id": "gwm", "name": "GWM", "op": "^gwm|great wall", "nm": "" },
-  { "id": "shell", "name": "Shell Recharge", "op": "shell", "nm": "shell\\s*recharge" },
-  { "id": "onion", "name": "On-ion", "op": "on-?ion|onion", "nm": "on-?ion" },
-  { "id": "ginka", "name": "Ginka", "op": "ginka", "nm": "ginka" },
-  { "id": "pt", "name": "PT", "op": "^pt$|pt\\s*max|พีที", "nm": "" }
+  {
+    "id": "pluz",
+    "name": "EV Station PluZ",
+    "op": "pluz|ev station plu|^ptt|^or$|ptt oil|ปตท|พีทีที|พลัซ",
+    "nm": "pluz|พลัซ",
+    "logo": "pluz.png"
+  },
+  {
+    "id": "elexa",
+    "name": "EleXA",
+    "op": "elex|egat|กฟผ",
+    "nm": "elex",
+    "logo": "elexa.png"
+  },
+  {
+    "id": "pea-volta",
+    "name": "PEA VOLTA",
+    "op": "volta|^pea$|provincial (electricity|power) authority|กฟภ",
+    "nm": "volta",
+    "logo": "pea-volta.png"
+  },
+  {
+    "id": "ea-anywhere",
+    "name": "EA Anywhere",
+    "op": "^e\\.?\\s?a\\b|ea\\s*anywhere|e\\s*anywhere|energy absolute",
+    "nm": "ea\\s*anywhere",
+    "logo": "ea-anywhere.png"
+  },
+  {
+    "id": "mea-ev",
+    "name": "MEA EV",
+    "op": "^mea\\b|metropolitan electricity|กฟน",
+    "nm": "mea\\s*ev",
+    "logo": "mea-ev.png"
+  },
+  {
+    "id": "tesla",
+    "name": "Tesla",
+    "op": "tesla",
+    "nm": "tesla",
+    "logo": "tesla.svg"
+  },
+  {
+    "id": "spark",
+    "name": "Spark EV",
+    "op": "spark",
+    "nm": "spark\\s*ev"
+  },
+  {
+    "id": "evolt",
+    "name": "EVolt (Bangchak)",
+    "op": "evolt|bangchak|บางจาก",
+    "nm": "evolt",
+    "logo": "evolt.png"
+  },
+  {
+    "id": "altervim",
+    "name": "Altervim",
+    "op": "altervim",
+    "nm": "altervim"
+  },
+  {
+    "id": "reversharger",
+    "name": "ReverSharger",
+    "op": "r[eê]ver|sharge",
+    "nm": "reversharger"
+  },
+  {
+    "id": "charge-plus",
+    "name": "Charge+",
+    "op": "charge\\s*(\\+|plus)",
+    "nm": "charge\\s*\\+"
+  },
+  {
+    "id": "termfai",
+    "name": "Termfai",
+    "op": "termfai|เติมไฟ",
+    "nm": "termfai",
+    "logo": "termfai.png"
+  },
+  {
+    "id": "mg",
+    "name": "MG Super Charge",
+    "op": "^mg\\b|mg\\s*super",
+    "nm": "mg\\s*super"
+  },
+  {
+    "id": "byd",
+    "name": "BYD",
+    "op": "byd",
+    "nm": ""
+  },
+  {
+    "id": "gwm",
+    "name": "GWM",
+    "op": "^gwm|great wall",
+    "nm": ""
+  },
+  {
+    "id": "shell",
+    "name": "Shell Recharge",
+    "op": "shell",
+    "nm": "shell\\s*recharge",
+    "logo": "shell.png"
+  },
+  {
+    "id": "onion",
+    "name": "On-ion",
+    "op": "on-?ion|onion",
+    "nm": "on-?ion"
+  },
+  {
+    "id": "ginka",
+    "name": "Ginka",
+    "op": "ginka",
+    "nm": "ginka"
+  },
+  {
+    "id": "pt",
+    "name": "PT",
+    "op": "^pt$|pt\\s*max|พีที",
+    "nm": ""
+  }
 ]

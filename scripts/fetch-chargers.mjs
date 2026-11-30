@@ -38,8 +38,10 @@ async function fetchOverpass() {
 }
 
 // ---- operator normalisation (from brand / operator / network / name only) ----
+// Flip to false to count only the full name "ReverSharger" (and set REVER_LOOSE_ALIAS in src/lib/flags.ts)
+const REVER_LOOSE_ALIAS = true;
 const RULES = [
-  [/rêver|rever|sharge/i, "ReverSharger"],
+  [REVER_LOOSE_ALIAS ? /rêver|rever|sharge/i : /r[eê]versharger/i, "ReverSharger"],
   [/pea\s*volta|volta/i, "PEA Volta"],
   [/elex/i, "EleXA"],
   [/^ea\b|ea\s*anywhere/i, "EA Anywhere"],

@@ -14,7 +14,11 @@ Used only as small circular badges to identify the network (nominative use); tra
 - pea-volta.png: https://peavoltaev.pea.co.th/wp-content/uploads/2026/02/favicon-500x500.png (official site)
 - ea-anywhere.png: https://www.eaanywhere.com/images/apple-touch-icon.png (official site)
 - tesla.svg: Wikimedia Commons, File:Tesla_T_symbol.svg (public domain, trademarked)
-No logo yet (generic pin): Spark EV (sparkev.co returns 403 to automated requests), MEA EV, EVolt, Termfai, ReverSharger, Charge+ and the rest.
+- evolt.png: https://evolt.co.th/wp-content/uploads/2022/02/logo.svg (official site)
+- shell.png: Shell Thailand site apple-touch-icon, https://www.shell.co.th (official site; used for Shell Recharge)
+- termfai.png: https://termfai.pea.co.th/assets/apple-touch-icon.png (official PEA Termfai site)
+- mea-ev.png: https://www.mea.or.th/assets/images/favicon.ico (official MEA site)
+Skipped (generic pin): Spark EV (sparkev.co returns 403 to automated requests), BYD (only a 32 px wordmark favicon, unreadable in a circle), MG (no logo asset on the official page, only a banner), Charge+ and ReverSharger (no official site/logo found), PT, GWM, On-ion, Ginka.
 
 ## Station sources checked
 Used: OpenStreetMap, Open Charge Map (CC BY 4.0), supercharge.info (Tesla), data.go.th provincial CSVs with explicit open licence.

@@ -1,6 +1,7 @@
+import { osmNoteUrl } from "@/lib/mapCenter";
 import { BrandBadge } from "./BrandBadge";
 import { tr } from "@/lib/i18n";
-import { Banknote, Check, Clock, CreditCard, ExternalLink, Lock, MapPin, Navigation, Nfc, Plus, Smartphone, Wifi, Zap } from "lucide-react";
+import { Banknote, Check, Clock, CreditCard, ExternalLink, Flag, Lock, MapPin, Navigation, Nfc, Plus, Smartphone, Wifi, Zap } from "lucide-react";
 import { CONNECTOR_LABEL, PAYMENT_LABEL, type ConnectorType, type Payment } from "@/data/chargers";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
@@ -99,7 +100,8 @@ export function ChargerDetail({ c, distanceFromUser, onClose, compat, fav, onFav
                   </a>
                 )}
               </div>
-              <p className="pb-3 text-xs text-muted-foreground">{tr("แหล่งข้อมูล")}: {c.sources.map((x) => SOURCE_LABEL[x] ?? x).join(", ")}</p>
+              <p className="text-xs text-muted-foreground">{tr("แหล่งข้อมูล")}: {c.sources.map((x) => SOURCE_LABEL[x] ?? x).join(", ")}</p>
+              <a href={osmNoteUrl(c.lat, c.lng, 19)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 pb-2 text-sm font-medium text-primary-deep hover:underline"><Flag className="size-4" />{tr("แจ้งข้อมูลผิด")}</a>
             </div>
             <div className="grid grid-cols-2 gap-2 border-t p-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
               <Button className="h-12 rounded-xl text-base" onClick={onNavigate}><Navigation className="size-4" />{tr("นำทาง")}</Button>

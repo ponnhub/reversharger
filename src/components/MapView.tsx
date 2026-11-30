@@ -6,6 +6,7 @@ import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-lea
 import { Crosshair, Minus, Plus } from "lucide-react";
 import type { LatLng } from "@/lib/geo";
 import { logoUrl, type Network } from "@/data/networks";
+import { setMapView } from "@/lib/mapCenter";
 import { speedTier, type ChargerView, type SpeedTier } from "@/lib/filters";
 
 const BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>';
@@ -34,7 +35,7 @@ const CLUSTER_BELOW_ZOOM = 13;
 function Markers({ chargers, nearestId, favorites, onSelect }: { chargers: ChargerView[]; nearestId: string | undefined; favorites: Set<string>; onSelect: (id: string) => void }) {
   const map = useMap();
   const [view, setView] = useState(() => ({ b: map.getBounds(), z: map.getZoom() }));
-  const sync = () => setView({ b: map.getBounds(), z: map.getZoom() });
+  const sync = () => { const c = map.getCenter(); setMapView(c.lat, c.lng, map.getZoom()); setView({ b: map.getBounds(), z: map.getZoom() }); };
   useMapEvents({ moveend: sync, zoomend: sync });
   const { singles, clusters } = useMemo(() => {
     const b = view.b.pad(0.25);

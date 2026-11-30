@@ -124,7 +124,7 @@ export function ChargerApp() {
           </div>
         )}
 
-        {tab === "list" && <ListView hasPlace={!!place} meta={data?.meta ?? null} items={visible} loading={locating || (!data && !loadError)} favorites={favorites} onFav={toggleFav} onOpen={openCharger} compat={compat} onReset={resetFilters} />}
+        {tab === "list" && <ListView total={stations.length} hiddenByCar={car.any ? 0 : views.filter((v) => !v.usable).length} carName={car.name} onShowAll={() => pickCar("other")} hasPlace={!!place} meta={data?.meta ?? null} items={visible} loading={locating || (!data && !loadError)} favorites={favorites} onFav={toggleFav} onOpen={openCharger} compat={compat} onReset={resetFilters} />}
         {tab === "route" && <RoutePanel meta={data?.meta ?? null} carName={car.any ? tr("ทุกหัวชาร์จ") : car.name} onOpenCar={() => setCarOpen(true)} origin={geo.pos} stops={stops} route={route} setRoute={setRoute} onOpenCharger={openCharger} />}
       </div>
 
